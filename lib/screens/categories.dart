@@ -6,7 +6,9 @@ import 'package:meals/screens/meals.dart';
 import 'package:meals/widgets/category_grid_items.dart';
 
 class CategoriesScreen extends StatelessWidget {
-  const CategoriesScreen({super.key});
+  const CategoriesScreen({super.key,required this.onToggleFavorites});
+  final void Function(Meal meal) onToggleFavorites;
+
   void _selectCategory(BuildContext context, Category categ) {
     final List<Meal> filterdMeal = dummyMeals
         .where((meal) => meal.categories.contains(categ.id))
@@ -14,16 +16,14 @@ class CategoriesScreen extends StatelessWidget {
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (ctx) => MealsScreen(title: categ.title, meals: filterdMeal),
+        builder: (ctx) => MealsScreen(title: categ.title, meals: filterdMeal,onToggleFavorites: onToggleFavorites,),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("Pick your Category")),
-      body: GridView(
+    return GridView(
         padding: const EdgeInsets.all(16),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
@@ -38,7 +38,6 @@ class CategoriesScreen extends StatelessWidget {
               onTap: () => _selectCategory(context, category),
             ),
         ],
-      ),
-    );
+      );
   }
 }

@@ -2,12 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:meals/models/meal.dart';
 
 class MealDetail extends StatelessWidget {
-  const MealDetail({super.key, required this.meal});
+  const MealDetail({super.key, required this.meal,required this.onToggleFavorites});
   final Meal meal;
+  final void Function(Meal meal) onToggleFavorites;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(meal.title)),
+      appBar: AppBar(
+        title: Text(meal.title), 
+        actions: [
+          IconButton(onPressed: (){
+            onToggleFavorites(meal);
+          }, icon: const Icon(Icons.star_border))
+        ]),
+
       body: ListView(
         children: [
           Image.network(
