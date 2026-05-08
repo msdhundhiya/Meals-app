@@ -1,51 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:meals/data/dummy_data.dart';
-import 'package:meals/models/meal.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meals/providers/meals_provider.dart';
 import 'package:meals/screens/categories.dart';
 import 'package:meals/screens/filters.dart';
 import 'package:meals/screens/meals.dart';
 import 'package:meals/widgets/main_Drawer.dart';
-const kInitialFilters = {
-    Filter.glutenFree:false,
-    Filter.lactoseFree:false,
-    Filter.vegetarian:false,
-    Filter.vegan:false
-  };
+import 'package:meals/providers/favorites_provider.dart';
+import 'package:meals/providers/filter_provider.dart';
 
-class TabsScreen extends StatefulWidget {
+const kInitialFilters = {
+  Filter.glutenFree: false,
+  Filter.lactoseFree: false,
+  Filter.vegetarian: false,
+  Filter.vegan: false,
+};
+
+class TabsScreen extends ConsumerStatefulWidget{
   const TabsScreen({super.key});
   @override
-  State<TabsScreen> createState() {
+  ConsumerState<TabsScreen> createState() {
     return _TabsScreenState();
   }
 }
 
-class _TabsScreenState extends State<TabsScreen> {
+class _TabsScreenState extends ConsumerState<TabsScreen> {
   int _selectedPageIndex = 0;
-  final List<Meal> _favoriteMeals = [];
-
-  Map<Filter,bool> _selectedFilters = kInitialFilters;
-  void toggleMeal(Meal meal) {
-    final isExisting = _favoriteMeals.contains(meal);
-    if (isExisting) {
-      setState(() {
-        showInfo("Meal Removed From Favorites");
-        _favoriteMeals.remove(meal);
-      });
-    } else {
-      setState(() {
-        showInfo("Meal Added In Favorites");
-        _favoriteMeals.add(meal);
-      });
-    }
-  }
-
-  void showInfo(String message) {
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message))
-    );
-  }
 
   void _selectPage(int index) {
     setState(() {
@@ -53,50 +32,37 @@ class _TabsScreenState extends State<TabsScreen> {
     });
   }
 
-  void _setScreen(String identifier)async{
+  void _setScreen(String identifier) async {
     Navigator.pop(context);
-    if(identifier == 'filters'){
-     final result = await Navigator.of(context).push<Map<Filter,bool>>(
-        MaterialPageRoute(builder:(context) => FiltersScreen(currentFilters: _selectedFilters,),)
+    if (identifier == 'filters') {
+      await Navigator.of(context).push<Map<Filter, bool>>(
+        MaterialPageRoute(
+          builder: (context) =>const  FiltersScreen(),
+        ),
       );
-      print(result);
-      setState(() {
-         _selectedFilters = result ?? kInitialFilters;
-      });
-   
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final availabaleMeals = dummyMeals.where((meal){
-      if(_selectedFilters[Filter.glutenFree]! && !meal.isGlutenFree){
-        return false;
-      }
-      if(_selectedFilters[Filter.lactoseFree]! && !meal.isLactoseFree){
-        return false;
-      }
-      if(_selectedFilters[Filter.vegan]! && !meal.isVegan){
-        return false;
-      }
-      if(_selectedFilters[Filter.vegetarian]! && !meal.isVegetarian){
-        return false;
-      }
-      return true;
-    }).toList();
-    Widget activePage = CategoriesScreen(onToggleFavorites: toggleMeal,availabaleMeals: availabaleMeals,);
+    final meals = ref.watch(meals_provider);
+    final activeFilters = ref.watch(filterProvider);
+    final availabaleMeals = ref.watch(filtersmealsprovider);
+    Widget activePage = CategoriesScreen(
+      availabaleMeals: availabaleMeals,
+    );
     var activePageTitle = 'Categories';
     if (_selectedPageIndex == 1) {
+      final favmeal = ref.watch(FavMealsProviders);
       activePage = MealsScreen(
-        meals: _favoriteMeals,
-        onToggleFavorites: toggleMeal,
+        meals: favmeal,
       );
       activePageTitle = 'Your Favorites';
     }
     return Scaffold(
       appBar: AppBar(title: Text(activePageTitle)),
       body: activePage,
-      drawer: MainDrawer(onSelectScreen: _setScreen,),
+      drawer: MainDrawer(onSelectScreen: _setScreen),
       bottomNavigationBar: BottomNavigationBar(
         onTap: (index) {
           _selectPage(index);

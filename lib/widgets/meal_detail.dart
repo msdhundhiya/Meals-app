@@ -1,20 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:meals/models/meal.dart';
-
-class MealDetail extends StatelessWidget {
-  const MealDetail({super.key, required this.meal,required this.onToggleFavorites});
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meals/providers/favorites_provider.dart';
+class MealDetail extends ConsumerWidget {
+  const MealDetail({super.key, required this.meal});
   final Meal meal;
-  final void Function(Meal meal) onToggleFavorites;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context,WidgetRef ref) {
+    final favoriteMeals = ref.watch(FavMealsProviders);
+    final isFav = favoriteMeals.contains(meal);
     return Scaffold(
       appBar: AppBar(
-        title: Text(meal.title), 
+        title: Text(meal.title),
         actions: [
-          IconButton(onPressed: (){
-            onToggleFavorites(meal);
-          }, icon: const Icon(Icons.star_border))
-        ]),
+          IconButton(onPressed: () {
+            final wasAdded = ref.read(FavMealsProviders.notifier).toggleFavoriteMealStatus(meal);
+            ScaffoldMessenger.of(context).clearSnackBars();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(wasAdded ?'Meal Added As a Favorite': "Meal removed" )
+              )
+            );
+          }, icon:  Icon(isFav ? Icons.star: Icons.star_border)),
+        ],
+      ),
 
       body: ListView(
         children: [
