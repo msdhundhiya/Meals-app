@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:meals/providers/meals_provider.dart';
 import 'package:meals/screens/categories.dart';
 import 'package:meals/screens/filters.dart';
 import 'package:meals/screens/meals.dart';
@@ -45,8 +44,8 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final meals = ref.watch(meals_provider);
-    final activeFilters = ref.watch(filterProvider);
+  //   final meals = ref.watch(meals_provider);
+  //   final activeFilters = ref.watch(filterProvider);
     final availabaleMeals = ref.watch(filtersmealsprovider);
     Widget activePage = CategoriesScreen(
       availabaleMeals: availabaleMeals,
